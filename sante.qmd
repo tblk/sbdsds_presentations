@@ -1,0 +1,47 @@
+---
+title: "Usure au travail et obstacles au répit"
+subtitle: "Le cas des éleveurs de vaches laitières"
+author: "Théo Boulakia"
+date: 2026-12-11
+date-format: long
+format: 
+  revealjs:
+    mainfont: serif
+lang: fr
+---
+
+```{r packages}
+library(tidyverse) |> suppressPackageStartupMessages()
+library(targets)
+library(gtsummary)
+library(gt)
+library(sf)
+```
+
+```{r store}
+pcs = fs::path_home("pcs", "_targets")
+agrican = fs::path_home("agrican", "_targets")
+these = fs::path_home("these", "_targets")
+rica = fs::path_home("rica", "_targets")
+```
+
+```{r theming}
+theme_set(theme_minimal(base_family = "serif") +
+            theme(plot.title = element_text(face = "bold"),
+                  plot.subtitle = ggtext::element_markdown(),
+                  axis.title = ggtext::element_markdown(),
+                  axis.text = ggtext::element_markdown()))
+```
+
+## Espérance de vie à 35 ans
+
+```{r}
+#| label: tm-cser-sexe
+tar_read(tm_cser_sexe_plot, store = these)
+```
+
+## Déclarent une santé altérée (groupes)
+```{r}
+#| label: santgen35-cser-sexe
+tar_read(santgen35_cser_sexe_plot, store = pcs)
+```

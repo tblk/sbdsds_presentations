@@ -1,7 +1,8 @@
 ---
-title: "Présentation RMT Trace"
+title: "Tous les graphiques et tableaux"
+subtitle: "En diaporama sans légendes"
 author: "Théo Boulakia"
-date: 2026-12-11
+date: today
 date-format: long
 format: 
   revealjs:
@@ -56,7 +57,6 @@ tar_read(j7_plot, store = pcs)
 
 ```{r}
 #| label: yield-rec-fr
-
 tar_read(yield_rec_fr_plot, store = these)
 ```
 
@@ -64,7 +64,6 @@ tar_read(yield_rec_fr_plot, store = these)
 
 ```{r}
 #| label: fertility
-
 tar_read(fertility_1981_2024_plot, store = these)
 ```
 
@@ -273,7 +272,7 @@ tar_read(dettes_types_plot, store = rica)
 tar_read(tm_age_plot, store = these)
 ```
 
-## Espérance de vie groupe et sexe
+## Espérance de vie à 35 ans
 
 ```{r}
 #| label: tm-cser-sexe
@@ -293,7 +292,13 @@ tar_read(tm_delta_plot, store = these)
 tar_read(santgen12_cser_sexe_plot, store = pcs)
 ```
 
-## Santé altérée
+## Déclarent une santé altérée (groupes)
+```{r}
+#| label: santgen35-cser-sexe
+tar_read(santgen35_cser_sexe_plot, store = pcs)
+```
+
+## Santé altérée (professions)
 ```{r}
 #| label: santgen35
 tar_read(santgen35_plot, store = pcs)
@@ -309,17 +314,7 @@ tar_read(limact2_plot, store = pcs)
 
 ```{r}
 #| label: tms-ns
-tar_read(tms_ns, store = these) |> 
-  select(-annee) |> 
-  gt::gt() |> 
-  gt::cols_label(secteur ~ "Secteur", 
-                 nb ~ "Nombre",
-                 freq ~ "Fréquence (pour 1000)") |> 
-  fmt_number(columns = nb,
-             sep_mark = " ",
-             decimals = 0) |>
-  fmt_number(columns = freq,
-             dec_mark = ",")
+tar_read(tms_ns_gt, store = these)
 ```
 
 ## Traite et couple

@@ -1,7 +1,8 @@
 ---
-title: "Présentation RMT Trace"
+title: "Tous les graphiques et tableaux"
+subtitle: "Avec légendes"
 author: "Théo Boulakia"
-date: 2026-12-11
+date: today
 date-format: long
 format: html
 lang: fr
