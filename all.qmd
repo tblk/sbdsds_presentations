@@ -39,6 +39,22 @@ theme_gtsummary_language(language = "fr", big.mark = " ")
 
 # L'oeil de l'éleveur
 
+## h48
+
+```{r}
+#| label: fig-h48
+#| fig-cap: "Proportion de personnes ayant travaillé plus de 48 heures la semaines de référence, parmi celles qui ont travaillé au moins une heure, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Emploi en Continu (2013-2019). Champ : Actifs occupés, France métropolitaine."
+tar_read(h48_plot, store = pcs)
+```
+
+## 7 jours sur 7
+
+```{r}
+#| label: fig-j7
+#| fig-cap: "Proportion de personnes ayant travaillé tous les jours de la semaine de référence, parmi celles qui ont travaillé au moins une heure, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Emploi en Continu (2013-2019). Champ : Actifs occupés, France métropolitaine."
+tar_read(j7_plot, store = pcs)
+``` 
+
 ## Production
 
 ```{r}
@@ -58,6 +74,14 @@ tar_read(fertility_1981_2024_plot, store = these)
 ```
 
 # À qui profite le lait ?
+
+## Payecom
+
+```{r}
+#| label: fig-payecom
+#| fig-cap: "Proportion de personnes estimant que, compte tenu du travail qu'elles réalisent, elles sont **normalement, bien ou très bien payées**, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Conditions de travail et risques Psychosociaux (2013, 2016, 2019). Champ : Actifs occupés, France métropolitaine."
+tar_read(payecom_plot, store = store)
+```
 
 ## Prix
 

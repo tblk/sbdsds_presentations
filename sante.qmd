@@ -38,6 +38,20 @@ theme_gtsummary_language(language = "fr", big.mark = " ")
 
 # L'oeil de l'éleveur
 
+## Travaillent plus de 48 h par semaine
+
+```{r}
+#| label: h48
+tar_read(h48_plot, store = pcs)
+```
+
+## Travaillent 7 jours sur 7
+
+```{r}
+#| label: j7
+tar_read(j7_plot, store = pcs)
+``` 
+
 ## Production
 
 ```{r}
@@ -55,6 +69,13 @@ tar_read(fertility_1981_2024_plot, store = these)
 ```
 
 # À qui profite le lait ?
+
+## S'estiment suffisament payés
+
+```{r}
+#| label: payecom
+tar_read(payecom_plot, store = pcs)
+```
 
 ## Prix
 
