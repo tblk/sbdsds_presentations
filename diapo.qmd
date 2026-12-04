@@ -1,0 +1,410 @@
+---
+title: "Présentation RMT Trace"
+author: "Théo Boulakia"
+date: 2026-12-11
+date-format: long
+format: revealjs
+lang: fr
+---
+
+```{r packages}
+library(tidyverse) |> suppressPackageStartupMessages()
+library(targets)
+library(gtsummary)
+library(gt)
+library(sf)
+```
+
+```{r store}
+pcs = fs::path_home("pcs", "_targets")
+agrican = fs::path_home("agrican", "_targets")
+these = fs::path_home("these", "_targets")
+rica = fs::path_home("rica", "_targets")
+```
+
+```{r theming}
+theme_set(theme_minimal(base_family = "serif") +
+            theme(plot.title = element_text(face = "bold"),
+                  plot.subtitle = ggtext::element_markdown(),
+                  axis.title = ggtext::element_markdown(),
+                  axis.text = ggtext::element_markdown()))
+```
+
+```{r gtsummary}
+theme_gtsummary_language(language = "fr", big.mark = " ")
+```
+
+# L'oeil de l'éleveur
+
+## Production
+
+```{r}
+#| label: fig-yield-rec-fr
+#| fig-cap: "Évolution de la production de lait moyenne par vache et par lactation en France (en kg). Source : Verrier (2010) avant 2002 et France Génétique Élevage *via* le Comité International pour le contrôle des performances en élevage (ICAR) à partir de 2002. Champ : Ensemble des vaches suivies au contrôle des performances."
+
+tar_read(yield_rec_fr_plot, store = these)
+```
+
+## Fertilité
+
+```{r}
+#| label: fig-fertility
+#| fig-cap: "Évolution de l'intervalle vêlage-vêlage (IVV) moyen des vaches laitières françaises entre 1981 et 2024, pour les trois principales races. Lecture : l'IVV est un indicateur de fertilité, plus il est élevé, plus la fertilité est **mauvaise**. Source : Barbat et al. (2005) avant 2002 et Comité International pour le contrôle des performances en élevage (ICAR),à partir de 2002. Champ : Ensemble des vaches suivies au contrôle des performances"
+
+tar_read(fertility_1981_2024_plot, store = these)
+```
+
+# À qui profite le lait ?
+
+## Prix
+
+```{r fig.showtext=TRUE}
+#| label: fig-prix
+#| fig-cap: "Évolution du prix payé aux producteurs de lait, en euros courants. Source : (a) Eurostat (1977-2025) pour le prix annuel moyen européen et (b) enregistrements mensuels de Virginie B (1999-2022)"
+#| fig-subcap:
+#|   - ""
+#|   - ""
+#| layout-nrow: 2
+tar_read(agridata_price_plot, store = these)
+tar_read(prix_savencia_plot, store = these)
+```
+
+## Collecte
+
+```{r}
+#| label: fig-agridata-prod
+#| fig-cap: "Évolution de la collecte de lait de vache en France, en milliers de tonnes, entre 1968 et 2025. Source : Enquête mensuelle laitière. Diffusion : Agridata Europa"
+tar_read(agridata_prod_plot, store = these)
+```
+
+## Subventions dans produits courants
+
+```{r}
+#| label: fig-subex-pbrtcou-otefda
+#| fig-cap: "Part des subventions dans les produits courants, entre 2014 et 2024. Source : Réseau d'Information Comptable Agricole."
+tar_read(subex_pbrtcou_otefda_plot, store = rica)
+```
+
+## EBE négatif
+
+```{r}
+#| label: fig-neg
+#| fig-cap: "Proportion d'exploitations dont l'Excédent Brut d'Exploitation (EBE) est négatif pour l'exercice considéré, entre 2014 et 2024. Source : Réseau d'Information Comptable Agricole (RICA)"
+tar_read(neg_plot, store = rica)
+```
+
+## RCAI par ETP 1988-2024
+
+```{r}
+#| label: fig-rcai-etp
+#| fig-cap: "Évolution du Revenu courant avant impôt (RCAI) par équivalent temps plein (ETP) moyen, _en euros constants_, entre 1988 et 2024, pour huit orientations productives. Source : Réseau d'information comptable agricole (RICA) Calculs : Ministère de l'agriculture"
+#| fig-height: 7
+tar_read(rcai_facet_plot, store = rica)
+```
+
+## RCAI/ETP 2021-2024
+
+```{r fig.showtext=TRUE}
+#| label: fig-rcai-otex
+#| fig-cap: "Revenu courant avant impôt par ETP non salarié moyen, pour les principales orientations productives, de 2021 à 2024. Source : RICA "
+tar_read(rcai_color_plot, store = rica)
+```
+
+## Espérance de revenu 2000-2024
+
+```{r}
+#| label: fig-esperev
+#| fig-cap: "Espérance de revenu par orientation productive sur 25 ans, en 2000-2024, comparée à l'espérance de revenu d'un salarié du privé. Lecture : la somme des revenus médians des années 2000 à 2024 est de 450 474 euros pour les éleveurs bovins lait. La somme des salaires médians du secteur privé sur la même période est de 513 238 euros. Sources : RICA et Base tous salariés (INSEE)"
+tar_read(esperev_q50_plot, store = rica)
+```
+
+## Esperev Q90
+
+```{r}
+#| label: fig-esperev90
+tar_read(esperev_q90_plot, store = rica)
+```
+
+
+## Revenu disponible BVL
+
+```{r fig.showtext=TRUE}
+#| label: fig-revdi-bvl
+#| fig-cap: "Évolution du Revenu disponible par unité de travail agricole non salarié (UTANS) entre 2000 et 2024. Lecture : le bord inférieur du ruban représente le 1^er^ quartile, le bord supérieur le 3^e^ quartile, et la ligne centrale la médiane. Source : Réseau d'information comptable agricole (RICA)"
+tar_read(revdi_bvl_plot, store = rica)
+```
+
+```{r}
+#| label: fig-profit-mais-points
+#| fig-cap: "Profitabilité (Excédent brut d'exploitation / Chiffre d'Affaires * 100) des exploitations laitières en fonction de deux indicateurs d'engagement dans le système maïs-soja : (a) la part de maïs dans la surface fourragère principale en 2016 et (b) les dépenses d'aliments concentrés par vache en 2015. Champ : Ensemble des exploitations spécialisées Bovins lait du Nord-Ouest de la France. Source : RICA"
+#| fig-subcap: ""
+#| layout-nrow: 2
+tar_read(profit_mais_2016, store = rica)
+tar_read(profit_bovac_2015, store = rica)
+```
+
+```{r}
+#| label: fig-profit-mais-ci
+#| fig-cap: "Modélisation de la profitabilité, comme fonction de la part de maïs dans la surface fourragère principale, et comme fonction des dépenses d'aliments concentrés par vache, pour chaque année entre 2000 et 2024. Représentation des coefficients de régression et des intervalles de confiance associés. Champ : Ensemble des exploitations spécialisées Bovins lait du Nord-Ouest de la France. Source : RICA"
+#| fig-subcap: ""
+#| layout-nrow: 2
+tar_read(profit_mais_ci, store = rica)
+tar_read(profit_bovac_ci, store = rica)
+```
+
+```{r}
+#| label: tbl-gl24
+#| tbl-cap: "Les 20 premières vaches du palmarès des grandes laitières 2024. Source : Association Prim'Holstein France"
+#| tbl-cap-location: bottom
+readODS::read_ods("~/these/grandes-laitières2024.ods") |>
+  janitor::clean_names() |>
+  select(nom, lait_tot, pere_x_gpm, rg_lact, proprietaire) |>
+  slice_head(n = 20) |>
+  mutate(across(where(is.character), str_to_title),
+         pere_x_gpm = str_replace(pere_x_gpm, " X ", " x ")) |>
+  gt::gt() |> 
+  gt::fmt_number(columns = lait_tot,
+                 sep_mark = " ",
+                 decimals = 0) |>
+  gt::cols_label(nom ~ "Nom",
+                 pere_x_gpm ~ "Père x GPM",
+                 proprietaire ~ "Propriétaire",
+                 lait_tot = "Production",
+                 rg_lact = "Lactations") |> 
+  gt::tab_footnote("En kilogrammes",
+                   locations = cells_column_labels(columns = lait_tot)) |>
+  gt::tab_footnote("Grand-père maternel",
+                   locations = cells_column_labels(columns = pere_x_gpm))
+```
+
+## Carte grandes laitières
+
+```{r}
+#| label: france_ratio
+departements_sf = st_read("~/geo/frdep2020.gpkg", quiet = TRUE) |> 
+  st_set_crs(4326) |>
+  st_transform(crs = 2154)
+
+bbox = st_bbox(departements_sf)
+
+width =  bbox["xmax"] - bbox["xmin"]
+height = bbox["ymax"] - bbox["ymin"]
+
+france_ratio = as.numeric(width / height)
+```
+
+```{r}
+#| label: fig-gl24-sf
+#| fig-width: 6
+#| fig-height: !expr 6 / france_ratio
+#| fig-cap: "Répartition géographique des élevages lauréats du concours des grandes laitières 2024, organisé par l'association Prim'Holstein France et réservé aux vaches ayant produit plus de 100 000 litres de lait au cours de leur carrière. _Lecture_ : 43 élevages du Morbihan comptent au moins une vache dans le palmarès."
+gl24 = readODS::read_ods("~/these/grandes-laitières2024.ods") |> 
+  count(Dept, Propriétaire) |>
+  arrange(desc(n)) |>
+  count(Dept) |> 
+  arrange(desc(n)) |> 
+  mutate(code_departement = if_else(str_length(Dept) == 1,
+                                    paste0("0", Dept),
+                                    as.character(Dept)))
+
+gl24_sf = departements_sf |> 
+  left_join(gl24, by = "code_departement") |>
+  st_centroid()
+
+ggplot() +
+  ggfx::with_shadow(geom_sf(fill = "grey90",
+                            color = "white",
+                            data = departements_sf)
+                    ) +
+  geom_sf(aes(size = n), data = gl24_sf) +
+  guides(size = guide_legend(title = "Nombre\nd'élevages :")) +
+  theme_void(base_family = "serif")
+```
+
+## Dettes fournisseurs > 100k
+
+```{r}
+#| label: fig-ctier100
+#| fig-cap: "Proportion d'exploitations hors sol, grandes cultures et bovins lait dont les dettes fournisseurs sont supérieures à 100 000 euros. Source : RICA"
+tar_read(ctier100_plot, store = rica)
+```
+
+## Dettes LMT et taux
+
+```{r fig.showtext=TRUE}
+#| label: fig-endettement
+#| fig-cap: "Évolution de l'endettement moyen des exploitations bovins lait depuis 1988. Source : RICA Calculs : Ministère de l'Agriculture"
+#| fig-subcap: 
+#| - "Dettes à moyen et long terme (euros constants de 2024)"
+#| - "Taux d'endettement"
+#| layout-nrow: 2
+tar_read(lmt_plot, store = rica)
+tar_read(taudet_plot, store = rica)
+```
+
+## Types d'endettement
+
+```{r fig.showtext=TRUE}
+#| label: fig-dettes-types
+#| fig-cap: "Types d'endettement. Source : RICA"
+tar_read(dettes_types_plot, store = rica)
+```
+
+# Les Sentinelles
+
+# Fatigue
+
+## Espérance de vie par groupe
+
+```{r}
+#| label: fig-tm-age
+#| fig-cap: "Espérance de vie, pour tout âge compris entre 30 et 90 ans, des agriculteurs, des ouvriers et des cadres et professions intellectuelles supérieures (Cepis), en 2009-2013. Source : Échantillon démographique permanent. Calculs : INSEE. Champ : France métropolitaine"
+tar_read(tm_age_plot, store = these)
+```
+
+## Espérance de vie groupe et sexe
+
+```{r}
+#| label: fig-tm-cser-sexe
+#| fig-cap: "Espérance de vie à 35 ans des six groupes socio-professionnels, pour les hommes et les femmes, en 2017-2019. Source : Échantillon démographique permanent. Calculs : INSEE. Champ : France hors Mayotte"
+tar_read(tm_cser_sexe_plot, store = these)
+```
+
+## Différence espérance de vie
+
+```{r}
+#| label: fig-tm-delta
+#| fig-cap: "Évolution de la différence entre l'espérance de vie des agriculteurs et celle de l'ensemble de la population, pour les hommes et les femmes, entre la fin des années 1970 et le début des années 2020. Source : Échantillon démographique permanent. Calculs : INSEE. Champ : France métropolitaine jusqu'en 2008, puis France hors Mayotte"
+tar_read(tm_delta_plot, store = these)
+```
+
+## Bonne santé par groupe
+
+```{r}
+#| label: fig-santgen12-cser-sexe
+#| fig-cap: "Proportion de personnes jugeant leur état de santé **bon ou très bon**, pour les six groupes socio-professionnels, parmi les hommes et les femmes. Source : Enquête Emploi (2013-2019). Champ : Actifs occupés, France métropolitaine. Abbréviations : Cepis = Cadres et professions intellectuelles supérieures ; Accde = Artisans, commerçants et chefs d'entreprise."
+tar_read(santgen12_cser_sexe_plot, store = these)
+```
+
+## Mauvaise santé sélection professions
+
+```{r}
+#| label: fig-santgen35
+#| fig-cap: "Proportion de personnes jugeant leur état de santé **moyen, mauvais ou très mauvais**, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Emploi en Continu (2013-2019). Champ : Actifs occupés, France métropolitaine."
+tar_read(santgen35_plot, store = these)
+```
+
+## Limitations d'activité
+
+```{r}
+#| label: fig-limact2
+#| fig-cap: "Proportion de personnes déclarant être limitées, fortement ou non, dans les activités que les gens font habituellement, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Emploi en Continu (2013-2019). Champ : Actifs occupés, France métropolitaine."
+tar_read(limact2_plot, store = these)
+```
+
+## TMS non-salariés agricoles
+
+```{r}
+#| label: tbl-tms-ns
+#| tbl-cap: "Nombre et fréquence (pour 1000 personnes) des troubles musculo-squelettiques (TMS) reconnus parmi les non-salariés agricoles en 2012-2016, par secteur. Champ : Non-salariés affiliés à la Mutualité Sociale Agricole. Source : Lemerle et al. (2018)"
+#| tbl-cap-location: bottom
+tar_read(tms_ns, store = these) |> 
+  select(-annee) |> 
+  gt::gt() |> 
+  gt::cols_label(secteur ~ "Secteur", 
+                 nb ~ "Nombre",
+                 "freq" ~ "Fréquence (pour 1000)")
+```
+
+## Traite et couple
+
+```{r}
+#| label: fig-traite-couple
+#| message: false
+#| warning: false
+#| fig-cap: "Comparaison de l'âge au premier enfant et de l'âge à la première traite. Lecture : la plupart des éleveuses donnent naissance à leur premier enfant l'année qui suit leur première traite. Champ : Ensemble des **femmes** ayant fait la traite à un moment de leur vie. Source : AGRICAN, questionnaire d'inclusion"
+#| fig-subcap: ""
+#| layout-nrow: 2
+tar_read(age_mere_traite_plot, store = agrican)
+tar_read(delta_traite_enfant_plot, store = agrican)
+```
+
+## Fin traite
+
+```{r}
+#| label: tbl-traite-fin
+#| tbl-cap: "Tranche d'âge de l'arrêt de la traite, par sexe. Lecture : 32% des femmes ont arrêté la traite entre 50 et 59 ans, contre 18% des hommes. Champ : Personnes ayant fait la traite à un moment de leur carrière, et âgées de plus de 62 ans en 2005-2007. Source : AGRICAN, questionnaire d'inclusion."
+#| tbl-cap-location: bottom
+tar_read(trayeurs_plus_62, store = agrican) |>
+  tbl_summary(include = tranche_traite_fin,
+              statistic = list(all_categorical() ~ "{p}%"),
+              by = sexe_factor,
+              label = list(tranche_traite_fin ~ "Âge fin traite")) |> 
+  add_overall() |> 
+  remove_footnote_header() |>
+  modify_header(label ~ "") |> 
+  bold_labels()
+```
+
+## Aretmal salariés/non-salariés
+
+```{r}
+#| label: tbl-aretmal-comparaison
+#| tbl-cap: "Comparaison de la fréquence des arrêts maladies chez les salariés et les non-salariés, pour une sélection de professions. Champ : Ensemble des actifs occupés de France métropolitaine. Source : Enquêtes Conditions de travail et risques psychosociaux, 2013, 2016 et 2019. Lecture : En moyenne, en 2013, 2016 et 2019, 12% des maçons _non-salariés_ se sont arrêtés au moins une fois dans les 12 mois précédant leur interrogation, contre 32% des maçons _salariés_."
+#| tbl-cap-location: bottom
+tar_read(aretmal_comparaison, store = pcs)
+```
+
+## Aretmal perso
+
+```{r}
+#| label: tbl-aretmal-perso
+#| tbl-cap: "Proportion d'actifs occupés ayant eu au moins un arrêt maladie dans l'année écoulée, selon la proximité avec l'employeur. Champ : Ensemble des actifs occupés de France métropolitaine. Source : Enquêtes Conditions de travail et risques psychosociaux, 2013, 2016 et 2019. Lecture : 8% des indépendants se sont arrêtés au moins une fois dans les 12 mois précédant leur interrogation, contre 33% des salariés d'établissements comptant 10 salariés ou plus."
+#| tbl-cap-location: bottom
+tar_read(aretmal_perso, store = pcs)
+```
+
+## Aretmal model
+
+```{r}
+#| label: tbl-aretmal-model
+#| tbl-cap: "Modélisation de la probabilité d'avoir connu un arrêt maladie dans les 12 derniers mois, en fonction de la personnalisation de l'employeur et de différents indicateurs de santé. Champ : Actifs occupés, France métropolitaine. Source : Conditions de travail et risques psychosociaux. Lecture : les cotes d'avoir eu au moins un arrêt maladie dans les 12 derniers mois sont 5 fois plus élevées chez les salariés d'établissements de plus de 10 salariés que chez les indépendants."
+#| tbl-cap-location: bottom
+
+tar_read(aretmal_model_2016, store = pcs) |> 
+  gtsummary::tbl_regression(exponentiate = TRUE,
+                            show_single_row = where(is.logical),
+                            label = list(
+                              sdoul = "Douleur",
+                              min1tag = "Anxiété",
+                              min1edm = "Tristesse",
+                              perso = "Proximité employeur")) |> 
+  gtsummary::as_gt() |>
+  tab_header(
+    title = md("Données **2016**"),
+    subtitle = md("**Trois** indicateurs de santé")
+  )
+
+tar_read(aretmal_model_bsante, store = pcs) |> 
+  gtsummary::tbl_regression(exponentiate = TRUE,
+                            show_single_row = where(is.logical),
+                            label = list(
+                              bsante_factor = "Santé",                                       perso = "Proximité employeur")) |> 
+  gtsummary::as_gt() |>
+  tab_header(
+    title = md("Données **2013, 2016, 2019**"),
+    subtitle = md("**Un** indicateur de santé")
+  )
+```
+
+## Douleurs Johanna
+
+```{r}
+#| label: tbl-douleurs-johanna
+#| tbl-cap: "Les douleurs de Johanna"
+#| tbl-cap-location: bottom
+readODS::read_ods("~/attaque/tbl/douleurs_johanna.ods") |> 
+  fill(`Année`) |>
+  gt(groupname_col = "Année", row_group_as_column = TRUE) 
+```
+
