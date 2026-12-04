@@ -3,8 +3,11 @@ title: "Présentation RMT Trace"
 author: "Théo Boulakia"
 date: 2026-12-11
 date-format: long
-format: revealjs
+format: html
 lang: fr
+toc: true
+execute:
+  echo: false
 ---
 
 ```{r packages}
@@ -58,7 +61,7 @@ tar_read(fertility_1981_2024_plot, store = these)
 
 ## Prix
 
-```{r fig.showtext=TRUE}
+```{r}
 #| label: fig-prix
 #| fig-cap: "Évolution du prix payé aux producteurs de lait, en euros courants. Source : (a) Eurostat (1977-2025) pour le prix annuel moyen européen et (b) enregistrements mensuels de Virginie B (1999-2022)"
 #| fig-subcap:
@@ -104,7 +107,7 @@ tar_read(rcai_facet_plot, store = rica)
 
 ## RCAI/ETP 2021-2024
 
-```{r fig.showtext=TRUE}
+```{r}
 #| label: fig-rcai-otex
 #| fig-cap: "Revenu courant avant impôt par ETP non salarié moyen, pour les principales orientations productives, de 2021 à 2024. Source : RICA "
 tar_read(rcai_color_plot, store = rica)
@@ -128,7 +131,7 @@ tar_read(esperev_q90_plot, store = rica)
 
 ## Revenu disponible BVL
 
-```{r fig.showtext=TRUE}
+```{r}
 #| label: fig-revdi-bvl
 #| fig-cap: "Évolution du Revenu disponible par unité de travail agricole non salarié (UTANS) entre 2000 et 2024. Lecture : le bord inférieur du ruban représente le 1^er^ quartile, le bord supérieur le 3^e^ quartile, et la ligne centrale la médiane. Source : Réseau d'information comptable agricole (RICA)"
 tar_read(revdi_bvl_plot, store = rica)
@@ -231,7 +234,7 @@ tar_read(ctier100_plot, store = rica)
 
 ## Dettes LMT et taux
 
-```{r fig.showtext=TRUE}
+```{r}
 #| label: fig-endettement
 #| fig-cap: "Évolution de l'endettement moyen des exploitations bovins lait depuis 1988. Source : RICA Calculs : Ministère de l'Agriculture"
 #| fig-subcap: 
@@ -244,7 +247,7 @@ tar_read(taudet_plot, store = rica)
 
 ## Types d'endettement
 
-```{r fig.showtext=TRUE}
+```{r}
 #| label: fig-dettes-types
 #| fig-cap: "Types d'endettement. Source : RICA"
 tar_read(dettes_types_plot, store = rica)
@@ -283,7 +286,7 @@ tar_read(tm_delta_plot, store = these)
 ```{r}
 #| label: fig-santgen12-cser-sexe
 #| fig-cap: "Proportion de personnes jugeant leur état de santé **bon ou très bon**, pour les six groupes socio-professionnels, parmi les hommes et les femmes. Source : Enquête Emploi (2013-2019). Champ : Actifs occupés, France métropolitaine. Abbréviations : Cepis = Cadres et professions intellectuelles supérieures ; Accde = Artisans, commerçants et chefs d'entreprise."
-tar_read(santgen12_cser_sexe_plot, store = these)
+tar_read(santgen12_cser_sexe_plot, store = pcs)
 ```
 
 ## Mauvaise santé sélection professions
@@ -291,7 +294,7 @@ tar_read(santgen12_cser_sexe_plot, store = these)
 ```{r}
 #| label: fig-santgen35
 #| fig-cap: "Proportion de personnes jugeant leur état de santé **moyen, mauvais ou très mauvais**, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Emploi en Continu (2013-2019). Champ : Actifs occupés, France métropolitaine."
-tar_read(santgen35_plot, store = these)
+tar_read(santgen35_plot, store = pcs)
 ```
 
 ## Limitations d'activité
@@ -299,7 +302,7 @@ tar_read(santgen35_plot, store = these)
 ```{r}
 #| label: fig-limact2
 #| fig-cap: "Proportion de personnes déclarant être limitées, fortement ou non, dans les activités que les gens font habituellement, pour une sélection de professions et catégories socio-professionnelles. Source : Enquête Emploi en Continu (2013-2019). Champ : Actifs occupés, France métropolitaine."
-tar_read(limact2_plot, store = these)
+tar_read(limact2_plot, store = pcs)
 ```
 
 ## TMS non-salariés agricoles

@@ -1,0 +1,394 @@
+---
+title: "Présentation RMT Trace"
+author: "Théo Boulakia"
+date: 2026-12-11
+date-format: long
+format: 
+  revealjs:
+    mainfont: serif
+lang: fr
+---
+
+```{r packages}
+library(tidyverse) |> suppressPackageStartupMessages()
+library(targets)
+library(gtsummary)
+library(gt)
+library(sf)
+```
+
+```{r store}
+pcs = fs::path_home("pcs", "_targets")
+agrican = fs::path_home("agrican", "_targets")
+these = fs::path_home("these", "_targets")
+rica = fs::path_home("rica", "_targets")
+```
+
+```{r theming}
+theme_set(theme_minimal(base_family = "serif") +
+            theme(plot.title = element_text(face = "bold"),
+                  plot.subtitle = ggtext::element_markdown(),
+                  axis.title = ggtext::element_markdown(),
+                  axis.text = ggtext::element_markdown()))
+```
+
+```{r gtsummary}
+theme_gtsummary_language(language = "fr", big.mark = " ")
+```
+
+# L'oeil de l'éleveur
+
+## Production
+
+```{r}
+#| label: yield-rec-fr
+
+tar_read(yield_rec_fr_plot, store = these)
+```
+
+## Fertilité
+
+```{r}
+#| label: fertility
+
+tar_read(fertility_1981_2024_plot, store = these)
+```
+
+# À qui profite le lait ?
+
+## Prix
+
+```{r}
+#| label: prix-europe
+tar_read(agridata_price_plot, store = these)
+```
+
+```{r}
+#| label: prix-savencia
+tar_read(prix_savencia_plot, store = these)
+```
+
+
+## Collecte
+
+```{r}
+#| label: agridata-prod
+tar_read(agridata_prod_plot, store = these)
+```
+
+## Subventions dans produits courants
+
+```{r}
+#| label: subex-pbrtcou-otefda
+tar_read(subex_pbrtcou_otefda_plot, store = rica)
+```
+
+## EBE négatif
+
+```{r}
+#| label: neg
+tar_read(neg_plot, store = rica)
+```
+
+## RCAI par ETP 1988-2024
+
+```{r}
+#| label: rcai-etp
+tar_read(rcai_facet_plot, store = rica)
+```
+
+## RCAI/ETP 2021-2024
+
+```{r}
+#| label: rcai-otex
+tar_read(rcai_color_plot, store = rica)
+```
+
+## Espérance de revenu 2000-2024
+
+```{r}
+#| label: esperev
+tar_read(esperev_q50_plot, store = rica)
+```
+
+## Esperev Q90
+
+```{r}
+#| label: esperev90
+tar_read(esperev_q90_plot, store = rica)
+```
+
+
+## Revenu disponible BVL
+
+```{r}
+#| label: revdi-bvl
+tar_read(revdi_bvl_plot, store = rica)
+```
+
+```{r}
+#| label: profit-mais-points
+#| subcap: ""
+#| layout-nrow: 2
+tar_read(profit_mais_2016, store = rica)
+tar_read(profit_bovac_2015, store = rica)
+```
+
+```{r}
+#| label: profit-mais-ci
+#| subcap: ""
+#| layout-nrow: 2
+tar_read(profit_mais_ci, store = rica)
+tar_read(profit_bovac_ci, store = rica)
+```
+
+```{r}
+#| label: tbl-gl24
+readODS::read_ods("~/these/grandes-laitières2024.ods") |>
+  janitor::clean_names() |>
+  select(nom, lait_tot, pere_x_gpm, rg_lact, proprietaire) |>
+  slice_head(n = 20) |>
+  mutate(across(where(is.character), str_to_title),
+         pere_x_gpm = str_replace(pere_x_gpm, " X ", " x ")) |>
+  gt::gt() |> 
+  gt::fmt_number(columns = lait_tot,
+                 sep_mark = " ",
+                 decimals = 0) |>
+  gt::cols_label(nom ~ "Nom",
+                 pere_x_gpm ~ "Père x GPM",
+                 proprietaire ~ "Propriétaire",
+                 lait_tot = "Production",
+                 rg_lact = "Lactations") |> 
+  gt::tab_footnote("En kilogrammes",
+                   locations = cells_column_labels(columns = lait_tot)) |>
+  gt::tab_footnote("Grand-père maternel",
+                   locations = cells_column_labels(columns = pere_x_gpm))
+```
+
+## Carte grandes laitières
+
+```{r}
+#| label: france_ratio
+departements_sf = st_read("~/geo/frdep2020.gpkg", quiet = TRUE) |> 
+  st_set_crs(4326) |>
+  st_transform(crs = 2154)
+
+bbox = st_bbox(departements_sf)
+
+width =  bbox["xmax"] - bbox["xmin"]
+height = bbox["ymax"] - bbox["ymin"]
+
+france_ratio = as.numeric(width / height)
+```
+
+```{r}
+#| label: gl24-sf
+#| width: 6
+#| height: !expr 6 / france_ratio
+gl24 = readODS::read_ods("~/these/grandes-laitières2024.ods") |> 
+  count(Dept, Propriétaire) |>
+  arrange(desc(n)) |>
+  count(Dept) |> 
+  arrange(desc(n)) |> 
+  mutate(code_departement = if_else(str_length(Dept) == 1,
+                                    paste0("0", Dept),
+                                    as.character(Dept)))
+
+gl24_sf = departements_sf |> 
+  left_join(gl24, by = "code_departement") |>
+  st_centroid()
+
+ggplot() +
+  ggfx::with_shadow(geom_sf(fill = "grey90",
+                            color = "white",
+                            data = departements_sf)
+                    ) +
+  geom_sf(aes(size = n), data = gl24_sf) +
+  guides(size = guide_legend(title = "Nombre\nd'élevages :")) +
+  theme_void(base_family = "serif")
+```
+
+## Dettes fournisseurs > 100k
+
+```{r}
+#| label: ctier100
+tar_read(ctier100_plot, store = rica)
+```
+
+## Dettes LMT et taux
+
+```{r}
+#| label: endettement
+#| subcap: 
+#| - "Dettes à moyen et long terme (euros constants de 2024)"
+#| - "Taux d'endettement"
+#| layout-nrow: 2
+tar_read(lmt_plot, store = rica)
+tar_read(taudet_plot, store = rica)
+```
+
+## Taux d'endettement
+```{r}
+#| label: taudet
+tar_read(taudet_plot, store = rica)
+```
+
+
+## Types d'endettement
+
+```{r}
+#| label: dettes-types
+tar_read(dettes_types_plot, store = rica)
+```
+
+# Les Sentinelles
+
+# Fatigue
+
+## Espérance de vie par groupe
+
+```{r}
+#| label: tm-age
+tar_read(tm_age_plot, store = these)
+```
+
+## Espérance de vie groupe et sexe
+
+```{r}
+#| label: tm-cser-sexe
+tar_read(tm_cser_sexe_plot, store = these)
+```
+
+## Différence espérance de vie
+
+```{r}
+#| label: tm-delta
+tar_read(tm_delta_plot, store = these)
+```
+
+## Santé préservée
+```{r}
+#| label: santgen12-cser-sexe
+tar_read(santgen12_cser_sexe_plot, store = pcs)
+```
+
+## Santé altérée
+```{r}
+#| label: santgen35
+tar_read(santgen35_plot, store = pcs)
+```
+
+## Limitations d'activité
+```{r}
+#| label: limact2
+tar_read(limact2_plot, store = pcs)
+```
+
+## TMS non-salariés agricoles
+
+```{r}
+#| label: tms-ns
+tar_read(tms_ns, store = these) |> 
+  select(-annee) |> 
+  gt::gt() |> 
+  gt::cols_label(secteur ~ "Secteur", 
+                 nb ~ "Nombre",
+                 freq ~ "Fréquence (pour 1000)") |> 
+  fmt_number(columns = nb,
+             sep_mark = " ",
+             decimals = 0) |>
+  fmt_number(columns = freq,
+             dec_mark = ",")
+```
+
+## Traite et couple
+
+```{r}
+#| label: traite-couple
+#| message: false
+#| warning: false
+#| subcap: ""
+#| layout-nrow: 2
+tar_read(age_mere_traite_plot, store = agrican)
+tar_read(delta_traite_enfant_plot, store = agrican)
+```
+
+## Fin traite
+
+```{r}
+#| label: tbl-traite-fin
+#| tbl-cap: "Tranche d'âge de l'arrêt de la traite, par sexe. Lecture : 32% des femmes ont arrêté la traite entre 50 et 59 ans, contre 18% des hommes. Champ : Personnes ayant fait la traite à un moment de leur carrière, et âgées de plus de 62 ans en 2005-2007. Source : AGRICAN, questionnaire d'inclusion."
+#| tbl-cap-location: bottom
+tar_read(trayeurs_plus_62, store = agrican) |>
+  tbl_summary(include = tranche_traite_fin,
+              statistic = list(all_categorical() ~ "{p}%"),
+              by = sexe_factor,
+              label = list(tranche_traite_fin ~ "Âge fin traite")) |> 
+  add_overall() |> 
+  remove_footnote_header() |>
+  modify_header(label ~ "") |> 
+  bold_labels()
+```
+
+## Aretmal salariés/non-salariés
+
+```{r}
+#| label: tbl-aretmal-comparaison
+#| tbl-cap: "Comparaison de la fréquence des arrêts maladies chez les salariés et les non-salariés, pour une sélection de professions. Champ : Ensemble des actifs occupés de France métropolitaine. Source : Enquêtes Conditions de travail et risques psychosociaux, 2013, 2016 et 2019. Lecture : En moyenne, en 2013, 2016 et 2019, 12% des maçons _non-salariés_ se sont arrêtés au moins une fois dans les 12 mois précédant leur interrogation, contre 32% des maçons _salariés_."
+#| tbl-cap-location: bottom
+tar_read(aretmal_comparaison, store = pcs)
+```
+
+## Aretmal perso
+
+```{r}
+#| label: tbl-aretmal-perso
+#| tbl-cap: "Proportion d'actifs occupés ayant eu au moins un arrêt maladie dans l'année écoulée, selon la proximité avec l'employeur. Champ : Ensemble des actifs occupés de France métropolitaine. Source : Enquêtes Conditions de travail et risques psychosociaux, 2013, 2016 et 2019. Lecture : 8% des indépendants se sont arrêtés au moins une fois dans les 12 mois précédant leur interrogation, contre 33% des salariés d'établissements comptant 10 salariés ou plus."
+#| tbl-cap-location: bottom
+tar_read(aretmal_perso, store = pcs)
+```
+
+## Aretmal model
+
+```{r}
+#| label: tbl-aretmal-model
+#| tbl-cap: "Modélisation de la probabilité d'avoir connu un arrêt maladie dans les 12 derniers mois, en fonction de la personnalisation de l'employeur et de différents indicateurs de santé. Champ : Actifs occupés, France métropolitaine. Source : Conditions de travail et risques psychosociaux. Lecture : les cotes d'avoir eu au moins un arrêt maladie dans les 12 derniers mois sont 5 fois plus élevées chez les salariés d'établissements de plus de 10 salariés que chez les indépendants."
+#| tbl-cap-location: bottom
+
+tar_read(aretmal_model_2016, store = pcs) |> 
+  gtsummary::tbl_regression(exponentiate = TRUE,
+                            show_single_row = where(is.logical),
+                            label = list(
+                              sdoul = "Douleur",
+                              min1tag = "Anxiété",
+                              min1edm = "Tristesse",
+                              perso = "Proximité employeur")) |> 
+  gtsummary::as_gt() |>
+  tab_header(
+    title = md("Données **2016**"),
+    subtitle = md("**Trois** indicateurs de santé")
+  )
+
+tar_read(aretmal_model_bsante, store = pcs) |> 
+  gtsummary::tbl_regression(exponentiate = TRUE,
+                            show_single_row = where(is.logical),
+                            label = list(
+                              bsante_factor = "Santé",                                       perso = "Proximité employeur")) |> 
+  gtsummary::as_gt() |>
+  tab_header(
+    title = md("Données **2013, 2016, 2019**"),
+    subtitle = md("**Un** indicateur de santé")
+  )
+```
+
+## Douleurs Johanna
+
+```{r}
+#| label: tbl-douleurs-johanna
+#| tbl-cap: "Les douleurs de Johanna"
+#| tbl-cap-location: bottom
+readODS::read_ods("~/attaque/tbl/douleurs_johanna.ods") |> 
+  fill(`Année`) |>
+  gt(groupname_col = "Année", row_group_as_column = TRUE) 
+```
+
