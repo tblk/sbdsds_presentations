@@ -349,28 +349,21 @@ tar_read(trayeurs_plus_62, store = agrican) |>
 ## Aretmal salariés/non-salariés
 
 ```{r}
-#| label: tbl-aretmal-comparaison
-#| tbl-cap: "Comparaison de la fréquence des arrêts maladies chez les salariés et les non-salariés, pour une sélection de professions. Champ : Ensemble des actifs occupés de France métropolitaine. Source : Enquêtes Conditions de travail et risques psychosociaux, 2013, 2016 et 2019. Lecture : En moyenne, en 2013, 2016 et 2019, 12% des maçons _non-salariés_ se sont arrêtés au moins une fois dans les 12 mois précédant leur interrogation, contre 32% des maçons _salariés_."
-#| tbl-cap-location: bottom
+#| label: aretmal-comparaison
 tar_read(aretmal_comparaison, store = pcs)
 ```
 
 ## Aretmal perso
 
 ```{r}
-#| label: tbl-aretmal-perso
-#| tbl-cap: "Proportion d'actifs occupés ayant eu au moins un arrêt maladie dans l'année écoulée, selon la proximité avec l'employeur. Champ : Ensemble des actifs occupés de France métropolitaine. Source : Enquêtes Conditions de travail et risques psychosociaux, 2013, 2016 et 2019. Lecture : 8% des indépendants se sont arrêtés au moins une fois dans les 12 mois précédant leur interrogation, contre 33% des salariés d'établissements comptant 10 salariés ou plus."
-#| tbl-cap-location: bottom
+#| label: aretmal-perso
 tar_read(aretmal_perso, store = pcs)
 ```
 
 ## Aretmal model
 
 ```{r}
-#| label: tbl-aretmal-model
-#| tbl-cap: "Modélisation de la probabilité d'avoir connu un arrêt maladie dans les 12 derniers mois, en fonction de la personnalisation de l'employeur et de différents indicateurs de santé. Champ : Actifs occupés, France métropolitaine. Source : Conditions de travail et risques psychosociaux. Lecture : les cotes d'avoir eu au moins un arrêt maladie dans les 12 derniers mois sont 5 fois plus élevées chez les salariés d'établissements de plus de 10 salariés que chez les indépendants."
-#| tbl-cap-location: bottom
-
+#| label: aretmal-model
 tar_read(aretmal_model_2016, store = pcs) |> 
   gtsummary::tbl_regression(exponentiate = TRUE,
                             show_single_row = where(is.logical),

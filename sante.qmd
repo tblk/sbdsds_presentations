@@ -33,6 +33,12 @@ theme_set(theme_minimal(base_family = "serif") +
                   axis.text = ggtext::element_markdown()))
 ```
 
+```{r gtsummary}
+theme_gtsummary_language(language = "fr", big.mark = " ")
+```
+
+# Paradoxes morbidité-mortalité
+
 ## Espérance de vie à 35 ans
 
 ```{r}
@@ -40,8 +46,96 @@ theme_set(theme_minimal(base_family = "serif") +
 tar_read(tm_cser_sexe_plot, store = these)
 ```
 
-## Déclarent une santé altérée (groupes)
+## Déclarent une santé altérée
 ```{r}
 #| label: santgen35-cser-sexe
 tar_read(santgen35_cser_sexe_plot, store = pcs)
 ```
+
+# Trois histoires d'éleveuses
+
+## Corinne
+
+- Née en 1964
+- Commence à traire en 1986
+- Arrête en 2021
+
+## Valérie
+
+- Née en 1969
+- Commence à traire en 2008
+
+## Nathalie
+
+- Née en 1961
+- Commence à traire en 1984
+- Jusqu'en 2023
+
+# Troubles musculo-squelettiques
+
+## Par secteur
+
+```{r}
+#| label: tms-ns
+tar_read(tms_ns_gt, store = these)
+```
+
+## Selon le genre
+:::{.callout-note}
+Indice de fréquence des TMS en élevage bovins lait : **7,4** pour les femmes, contre **2,7** pour les hommes.
+:::
+
+# Arrêts maladie
+
+## Indépendants vs salariés ?
+
+```{r}
+#| label: aretmal-comparaison
+tar_read(aretmal_comparaison, store = pcs)
+```
+
+## Plus nuancé
+
+```{r}
+#| label: aretmal-perso
+tar_read(aretmal_perso, store = pcs)
+```
+
+# À santé égale
+
+## Premier modèle
+
+```{r}
+#| label: aretmal-model-2016
+tar_read(aretmal_model_2016, store = pcs) |> 
+  gtsummary::tbl_regression(exponentiate = TRUE,
+                            show_single_row = where(is.logical),
+                            label = list(
+                              sdoul = "Douleur",
+                              min1tag = "Anxiété",
+                              min1edm = "Tristesse",
+                              perso = "Proximité employeur")) |> 
+  gtsummary::as_gt() |>
+  tab_header(
+    title = md("Données **2016**"),
+    subtitle = md("**Trois** indicateurs de santé")
+  )
+```
+
+## Deuxième modèle
+
+```{r}
+#| label: aretmal-model-bsante
+tar_read(aretmal_model_bsante, store = pcs) |> 
+  gtsummary::tbl_regression(exponentiate = TRUE,
+                            show_single_row = where(is.logical),
+                            label = list(
+                              bsante_factor = "Santé",                                       perso = "Proximité employeur")) |> 
+  gtsummary::as_gt() |>
+  tab_header(
+    title = md("Données **2013, 2016, 2019**"),
+    subtitle = md("**Un** indicateur de santé")
+  )
+```
+
+# Le temps de guérir
