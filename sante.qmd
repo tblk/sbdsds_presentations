@@ -37,7 +37,9 @@ theme_set(theme_minimal(base_family = "serif") +
 theme_gtsummary_language(language = "fr", big.mark = " ")
 ```
 
-# Paradoxes morbidité-mortalité
+## La thèse
+
+## Santé et usure au travail
 
 ## Espérance de vie à 35 ans
 
@@ -46,46 +48,57 @@ theme_gtsummary_language(language = "fr", big.mark = " ")
 tar_read(tm_cser_sexe_plot, store = these)
 ```
 
+## L'enquête emploi en continu
+
 ## Déclarent une santé altérée
 ```{r}
 #| label: santgen35-cser-sexe
 tar_read(santgen35_cser_sexe_plot, store = pcs)
 ```
 
-# Trois histoires d'éleveuses
+## Travaillent plus de 48h par semaine
 
-## Corinne
+```{r}
+#| label: h48
+tar_read(h48_plot, store = pcs)
+```
 
-- Née en 1964
-- Commence à traire en 1986
-- Arrête en 2021
+## Travaillent 7j/7
 
-## Valérie
+```{r}
+#| label: j7
+tar_read(j7_plot, store = pcs)
+``` 
 
-- Née en 1969
-- Commence à traire en 2008
+## 3 histoires d'éleveuses
 
-## Nathalie
+- Corinne (1964)
+- Valérie (1969)
+- Nathalie (1961)
 
-- Née en 1961
-- Commence à traire en 1984
-- Jusqu'en 2023
-
-# Troubles musculo-squelettiques
-
-## Par secteur
+## TMS par secteur
 
 ```{r}
 #| label: tms-ns
 tar_read(tms_ns_gt, store = these)
 ```
 
-## Selon le genre
-:::{.callout-note}
-Indice de fréquence des TMS en élevage bovins lait : **7,4** pour les femmes, contre **2,7** pour les hommes.
-:::
+## TMS selon le genre
 
-# Arrêts maladie
+Indice de fréquence des TMS en élevage bovins lait : **7,4** pour les femmes, contre **2,7** pour les hommes.
+
+## L'arrêt en dernier recours
+
+- Systèmes zootechniques
+- Comparaison autres professions
+- Comment rendre l'arrêt supportable ?
+
+## Intervalle vêlage-vêlage
+
+```{r}
+#| label: fertility
+tar_read(fertility_1981_2024_plot, store = these)
+```
 
 ## Indépendants vs salariés ?
 
@@ -94,35 +107,14 @@ Indice de fréquence des TMS en élevage bovins lait : **7,4** pour les femmes, 
 tar_read(aretmal_comparaison, store = pcs)
 ```
 
-## Plus nuancé
+## Relations personnalisées
 
 ```{r}
 #| label: aretmal-perso
 tar_read(aretmal_perso, store = pcs)
 ```
 
-# À santé égale
-
-## Premier modèle
-
-```{r}
-#| label: aretmal-model-2016
-tar_read(aretmal_model_2016, store = pcs) |> 
-  gtsummary::tbl_regression(exponentiate = TRUE,
-                            show_single_row = where(is.logical),
-                            label = list(
-                              sdoul = "Douleur",
-                              min1tag = "Anxiété",
-                              min1edm = "Tristesse",
-                              perso = "Proximité employeur")) |> 
-  gtsummary::as_gt() |>
-  tab_header(
-    title = md("Données **2016**"),
-    subtitle = md("**Trois** indicateurs de santé")
-  )
-```
-
-## Deuxième modèle
+## À santé égale
 
 ```{r}
 #| label: aretmal-model-bsante
@@ -138,4 +130,10 @@ tar_read(aretmal_model_bsante, store = pcs) |>
   )
 ```
 
-# Le temps de guérir
+## Assurer la continuité
+
+- Des indemnités insuffisantes
+- Une assurance incertaine
+- Une assurance suffisante ?
+
+## Merci pour votre attention !
