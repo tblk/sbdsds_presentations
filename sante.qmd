@@ -39,7 +39,13 @@ theme_gtsummary_language(language = "fr", big.mark = " ")
 
 ## La thèse
 
-## Santé et usure au travail
+- L'objet
+- Le terrain
+- Les statistiques
+
+## Objet de cette présentation
+
+## La santé des agriculteurs
 
 ## Espérance de vie à 35 ans
 
@@ -113,6 +119,12 @@ tar_read(aretmal_comparaison, store = pcs)
 #| label: aretmal-perso
 tar_read(aretmal_perso, store = pcs)
 ```
+
+## La moralisation du travail
+
+- Émilie Legrand et Fanny Darbus, _Santé et travail dans les TPE : s'arranger avec la santé, bricoler avec les risques_ (2023)
+- Olivier Schwartz, _La Santé des artisans. De l'acharnement au travail au souci de soi_ (2017)
+- Alizée Delpierre, _Servir les riches : les domestiques chez les grandes fortunes_ (2022)
 
 ## À santé égale
 

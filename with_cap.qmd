@@ -290,7 +290,7 @@ tar_read(dettes_types_plot, store = rica)
 tar_read(tm_age_plot, store = these)
 ```
 
-## Espérance de vie groupe et sexe
+## Espérance de vie à 35 ans
 
 ```{r}
 #| label: fig-tm-cser-sexe
